@@ -27,7 +27,7 @@ def create_connection():
             channel = connection.channel()
             
             # Declare a non-persistent queue (durable=False)
-            channel.queue_declare(queue=QUEUE_NAME, durable=False)
+            channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=True,auto_delete=True)
             
             return connection, channel
         except Exception as e:
