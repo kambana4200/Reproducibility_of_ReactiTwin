@@ -26,7 +26,8 @@ The training dataset was derived from the TON_IoT dataset, which is available fr
 
 - The retained observations from the different files were then merged into a single CSV file: *Ton_IoT_Backdoor_dataset.csv*
 
-- A copy of the dataset containing this retained observations is available and can be downloaded at:  **https://mega.nz/file/vfwHBLYB#9c6EjNVGzRwyGLsTMVRnOwgaCAduyzY3lTEPAWgRF40** 
+- A copy of the dataset containing this retained observations is available and can be downloaded at:
+  **https://transfer.it/t/RFfeeWoDgTCT** 
 
 This dataset constitutes the input to the subsequent pre-processing stage.
 
