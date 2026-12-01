@@ -248,7 +248,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-9
-          image: andringitra/dt-rockylinux:1.0
+          image: andringitra/dt-centos:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -276,7 +276,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-10
-          image: andringitra/dt-opensuselinux:1.0
+          image: andringitra/dt-opensuselinux:2.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
