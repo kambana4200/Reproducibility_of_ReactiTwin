@@ -22,7 +22,7 @@ spec:
       hostname: dthphwproto  # must match the OPC-UA TLS certificate altname
       containers:
         - name: dt-1
-          image: andringitra/dt-debianinfected:2.0
+          image: andringitra/dt-debianinfected:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -52,7 +52,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-2
-          image: andringitra/dt-almalinuxinfected:2.0
+          image: andringitra/dt-almalinuxinfected:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -80,7 +80,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-3
-          image: andringitra/dt-alpineinfected:2.0
+          image: andringitra/dt-alpineinfected:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -108,7 +108,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-4
-          image: andringitra/dt-ubuntuinfected:2.0
+          image: andringitra/dt-ubuntuinfected:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -136,7 +136,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-5
-          image: andringitra/dt-majaroinfected:4.0
+          image: andringitra/dt-majaroinfected:5.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -164,7 +164,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-6
-          image: andringitra/dt-tumbleweedinfected:3.0
+          image: andringitra/dt-tumbleweedinfected:4.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -192,7 +192,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-7
-          image: andringitra/dt-archlinuxinfected:3.0
+          image: andringitra/dt-archlinuxinfected:4.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
@@ -220,7 +220,7 @@ spec:
       hostname: dthphwproto
       containers:
         - name: dt-8
-          image: andringitra/dt-fedorainfected:2.0
+          image: andringitra/dt-fedorainfected:3.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: nodered
