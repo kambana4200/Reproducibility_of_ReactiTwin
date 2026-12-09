@@ -1,7 +1,9 @@
 import os
 import subprocess
+import threading
 
 os.environ["CUDA_VISIBLE_DEVICES"] = ""
+os.environ["MPLCONFIGDIR"] = "/tmp/matplotlib"
 os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 os.environ["TF_FORCE_GPU_ALLOW_GROWTH"] = "false"
@@ -14,10 +16,10 @@ import numpy as np
 import pandas as pd
 import tensorflow as tf
 import time
-import os
-
 from datetime import datetime
+import sys
 from sklearn.feature_extraction import FeatureHasher
+
 
 tf.get_logger().setLevel("ERROR")
 tf.autograph.set_verbosity(0)
@@ -26,14 +28,17 @@ tf.config.set_visible_devices([], "GPU")
 RABBITMQ_HOST = "localhost"
 QUEUE_NAME = "zeek_conn_queue"
 
-MODEL_DIR = "/.../"
+MODEL_DIR = "/opt/zeek/share/zeek/site/logs/current/model"
 THRESHOLD = 0.50
 
+RUN_NEGATIVE_CONTROL_TEST = True
 ETIQUETTE = None
 RESET_QUEUE_REQUESTED = False
 DATE_OF_RECEPTION_MALVERSATING_FLOW = 0
 DATE_OF_DETECTION = 0
 DATE_OF_REMEDIATION = 0
+DATE_OF_NEG_CTRL_TEST_BEGINING = 0
+DATE_OF_NEG_CTRL_TEST_ENDING = 0
 
 embedder = tf.keras.models.load_model(
     os.path.join(MODEL_DIR, "embedder.h5"),
@@ -136,17 +141,59 @@ def predict_one(support, query):
 
     return probs
 
+def negative_control_test():
+    """Execute negative control test and write logs."""
+    global DATE_OF_NEG_CTRL_TEST_BEGINING 
+    global DATE_OF_NEG_CTRL_TEST_ENDING
+
+    now = datetime.now()
+    filename = now.strftime("%d_%m_%Y_%H_%M.log")
+
+    log_dir = "/home/debian/Desktop"
+    log_path = os.path.join(log_dir, filename)
+
+    os.makedirs(log_dir, exist_ok=True)
+
+    with open(log_path, "w") as log_file:
+        log_file.write(
+            f"Logging of ReactiTwin Negative Control Test Detection on {now.strftime('%d_%m_%Y_%H_%M')}\n"
+        )
+        log_file.write(
+            f"DATE_OF_NEG_CTRL_TEST_BEGINING ={DATE_OF_NEG_CTRL_TEST_BEGINING }\n"
+        )
+        log_file.write(
+            f"DATE_OF_NEG_CTRL_TEST_ENDING ={DATE_OF_NEG_CTRL_TEST_ENDING}\n"
+        )
+        log_file.write(f"DATE_OF_RECEPTION_MALVERSATING_FLOW={DATE_OF_RECEPTION_MALVERSATING_FLOW}\n")
+
+    print("Negative control Test completed. Exiting program.")
+
+
+def listen_for_quit(channel):
+    """Listen for user input to trigger shutdown or test execution."""
+    global DATE_OF_NEG_CTRL_TEST_ENDING
+
+    while True:
+        user_input = input().strip().lower()
+
+        if user_input == "q":
+            DATE_OF_NEG_CTRL_TEST_ENDING = time.time() 
+            negative_control_test()
+            channel.stop_consuming()
+            os._exit(0)
+
 def callback(ch, method, properties, body):
-    global ETIQUETTE, RESET_QUEUE_REQUESTED, DATE_OF_RECEPTION_MALVERSATING_FLOW, DATE_OF_DETECTION, DATE_OF_REMEDIATION
+    global ETIQUETTE, RESET_QUEUE_REQUESTED
+    global DATE_OF_RECEPTION_MALVERSATING_FLOW, DATE_OF_DETECTION, DATE_OF_REMEDIATION,DATE_OF_NEG_CTRL_TEST_BEGINING,DATE_OF_NEG_CTRL_TEST_ENDING 
 
     try:
-        #Automatic reset of reception's date of potential malversating flow
         DATE_OF_RECEPTION_MALVERSATING_FLOW = 0
         msg = json.loads(body.decode("utf-8"))
+
         X = preprocess_single_row(msg)
         DATE_OF_RECEPTION_MALVERSATING_FLOW = time.time()
-        #Catch reception's date of malversating flow
-        print(f"[CATCH TIME] {DATE_OF_RECEPTION_MALVERSATING_FLOW}")
+
+        print(f"[RECEPTION TIME] {DATE_OF_RECEPTION_MALVERSATING_FLOW}")
 
         probs = predict_one(
             support,
@@ -158,7 +205,6 @@ def callback(ch, method, properties, body):
 
         if label == 1:
             DATE_OF_DETECTION = time.time()
-            print(DATE_OF_DETECTION)
 
             try:
                 cmd_get = (
@@ -190,12 +236,11 @@ def callback(ch, method, properties, body):
                         stderr=subprocess.PIPE,
                         text=True
                     )
+
                     if mitigate.returncode == 0:
                         DATE_OF_REMEDIATION = time.time()
-                        print(DATE_OF_REMEDIATION)
-                    else:
+                    else: 
                         DATE_OF_REMEDIATION = "UNKNOWN"
-                        print(DATE_OF_REMEDIATION)
 
                     RESET_QUEUE_REQUESTED = True
 
@@ -212,13 +257,15 @@ def callback(ch, method, properties, body):
         print("Processing error:", e)
         ch.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
 
+
 while True:
     connection = pika.BlockingConnection(
         pika.ConnectionParameters(host=RABBITMQ_HOST)
     )
     channel = connection.channel()
+    DATE_OF_NEG_CTRL_TEST_BEGINING = time.time()
 
-    channel.queue_declare(queue=QUEUE_NAME, durable=False)
+    channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=False, auto_delete=False)
     channel.basic_qos(prefetch_count=1)
 
     channel.basic_consume(
@@ -227,8 +274,25 @@ while True:
         auto_ack=False
     )
 
-    print("Waiting for RabbitMQ messages...")
-    channel.start_consuming()
+    print("Waiting for RabbitMQ messages... (press 'q' to quit if you run negative control test)")
+
+    input_thread = threading.Thread(
+        target=listen_for_quit,
+        args=(channel,),
+        daemon=True
+    )
+    input_thread.start()
+
+    try:
+        print("Waiting for RabbitMQ messages...")
+        channel.start_consuming()
+
+    finally:
+        if channel.is_open:
+            channel.close()
+
+        if connection.is_open:
+            connection.close()
 
     if RESET_QUEUE_REQUESTED:
         print("[INFO] Deleting queue...")
@@ -248,17 +312,18 @@ while True:
         channel = connection.channel()
         channel.queue_declare(queue=QUEUE_NAME, durable=False)
 
-        #Logging
         now = datetime.now()
         filename = now.strftime("%d_%m_%Y_%H_%M.log")
 
-        log_dir = "/opt/zeek/share/zeek/site/logs/"
+        log_dir = "/home/debian/Desktop"
         log_path = os.path.join(log_dir, filename)
 
         os.makedirs(log_dir, exist_ok=True)
 
         with open(log_path, "w") as log_file:
-            log_file.write(f"Logging of ReactiTwin Relation Network BBC2 Detection on {now.strftime("%d_%m_%Y_%H_%M")}\n")
+            log_file.write(
+                f"Logging of ReactiTwin Relation Network BBC2 Detection on {now.strftime('%d_%m_%Y_%H_%M')}\n"
+            )
             log_file.write(f"DATE_OF_RECEPTION_MALVERSATING_FLOW={DATE_OF_RECEPTION_MALVERSATING_FLOW}\n")
             log_file.write(f"DATE_OF_DETECTION={DATE_OF_DETECTION}\n")
             log_file.write(f"DATE_OF_REMEDIATION={DATE_OF_REMEDIATION}\n")
@@ -274,6 +339,5 @@ while True:
 
         print("[INFO] Restarting consumer...")
         continue
-
     else:
         break
