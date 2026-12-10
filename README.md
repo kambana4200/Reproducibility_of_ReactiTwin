@@ -34,7 +34,7 @@ The ReactiTwin measurement campaign is conducted using three preconfigured virtu
    - **Username:** `kali`
    - **Password:** `kali`
 
-   This VM provides access to the data-driven digital twin of a hot water cycle of a heat pump  within the experimental environment. Use the previously configured password to authenticate when accessing the digital twin. **The KaliLinux VM also automatically initiates the backdoor attack every 5 minute (defended by the ReactiTwin MTD Mechanism)** as part of the experimental scenario. This activity must remain restricted to the isolated and authorised ReactiTwin laboratory environment.
+   This VM provides access to the data-driven digital twin of a hot water cycle of a heat pump  within the experimental environment. Use the previously configured password to authenticate when accessing the digital twin. **The KaliLinux VM also automatically initiates the backdoor attack every 5 minute as an intrusion into the contenaired Data-driven DT Platform (defended by the ReactiTwin MTD Mechanism)** as part of the experimental scenario. This activity must remain restricted to the isolated and authorised ReactiTwin laboratory environment.
 
 6. **Retrieve the measurements and inspect the reactive Pod-rotation activity.** Return to the `DT_Platform` VM to access the measurement log files available on the `/home/debian/Desktop directory`. The same VM provides two graphs, accessible through Firefox, displaying the activity associated with the reactive rotation of Kubernetes Pods. Open these graphs and select **Last 30 minutes** as the observation period for both. This time range allows the Pod-rotation events associated with the Moving Target Defense (MTD) mechanism to be observed during the experimental campaign.
 
