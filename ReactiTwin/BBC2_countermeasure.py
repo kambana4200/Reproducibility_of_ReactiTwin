@@ -265,7 +265,7 @@ while True:
     channel = connection.channel()
     DATE_OF_NEG_CTRL_TEST_BEGINING = time.time()
 
-    channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=False, auto_delete=False)
+    channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=True, auto_delete=True)
     channel.basic_qos(prefetch_count=1)
 
     channel.basic_consume(
