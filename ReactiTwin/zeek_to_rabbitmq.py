@@ -26,8 +26,8 @@ def create_connection():
             connection = pika.BlockingConnection(parameters)
             channel = connection.channel()
             
-            # Declare a non-persistent queue (durable=False)
-            channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=True,auto_delete=True)
+            # Declare a queue
+            channel.queue_declare(queue=QUEUE_NAME, durable=True, exclusive=True,auto_delete=True)
             
             return connection, channel
         except Exception as e:
