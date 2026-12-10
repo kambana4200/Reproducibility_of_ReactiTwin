@@ -265,7 +265,7 @@ while True:
     channel = connection.channel()
     DATE_OF_NEG_CTRL_TEST_BEGINING = time.time()
 
-    channel.queue_declare(queue=QUEUE_NAME, durable=False, exclusive=True, auto_delete=True)
+    channel.queue_declare(queue=QUEUE_NAME, durable=True, exclusive=True, auto_delete=True)
     channel.basic_qos(prefetch_count=1)
 
     channel.basic_consume(
@@ -310,7 +310,7 @@ while True:
             pika.ConnectionParameters(host=RABBITMQ_HOST)
         )
         channel = connection.channel()
-        channel.queue_declare(queue=QUEUE_NAME, durable=False)
+        channel.queue_declare(queue=QUEUE_NAME, durable=True, exclusive=False, auto_delete=False)
 
         now = datetime.now()
         filename = now.strftime("%d_%m_%Y_%H_%M.log")
