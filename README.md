@@ -40,7 +40,7 @@ Once the experimental environment has been deployed, the measurement campaign ru
 
 6. **Retrieve the measurements and inspect the reactive Pod-rotation activity.** Return to the `DT_Platform` VM to access the measurement log files available on the `/home/zeek/Desktop` directory. The same VM provides two graphs, accessible through Firefox, displaying the activity associated with the reactive rotation of Kubernetes Pods. Open these graphs and select **Last 3 hours** as the observation period for both. This time range allows the Pod-rotation events associated with the Moving Target Defense (MTD) mechanism to be observed during the experimental campaign.
 
-**Reproducibility considerations.** The three VMs must be started in the specified order to ensure that the data source is available before the digital-twin platform initialises. The *15-minute initialisation period of `DT_Platform`* must be respected before starting the KaliLinux VM. To ensure consistency across repeated experiments, retain the supplied VM configurations such as RAM, CPU and follow the reproducibility document in this repository for any modifications made to the experimental environment.
+**Reproducibility considerations.** The three VMs must be started in the specified order to ensure that the data source is available before the digital-twin platform initialises. The 15-minute initialisation period of `DT_Platform` must be respected before starting the KaliLinux VM to ensure a good measurement campaign. To ensure consistency across repeated experiments, retain the supplied VM configurations such as RAM, CPU and follow the reproducibility document in this repository for any modifications made to the experimental environment.
 
 
 <!-- ## HOW TO CITE
