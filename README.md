@@ -28,7 +28,7 @@ The ReactiTwin measurement campaign is conducted using three preconfigured virtu
    - **Username:** `debian`
    - **Password:** `Debian`
 
-   After logging in, wait approximately **10 minutes** for the automatic initialisation of k8s pods and execution of the experimental scripts responsible for launching the ReactiTwin measurement campaign. Do not interrupt this initialization period.
+   After logging in, wait approximately **15 minutes** for the automatic initialisation of k8s pods and execution of the experimental scripts responsible for launching the ReactiTwin measurement campaign. Do not interrupt this initialization period.
 
 5. **Start the KaliLinux virtual machine.** Start `KaliLinux` from VirtualBox and log in using the following credentials:
    - **Username:** `kali`
@@ -38,7 +38,7 @@ The ReactiTwin measurement campaign is conducted using three preconfigured virtu
 
 6. **Retrieve the measurements and inspect the reactive Pod-rotation activity.** Return to the `DT_Platform` VM to access the measurement log files available on the `/home/debian/Desktop directory`. The same VM provides two graphs, accessible through Firefox, displaying the activity associated with the reactive rotation of Kubernetes Pods. Open these graphs and select **Last 30 minutes** as the observation period for both. This time range allows the Pod-rotation events associated with the Moving Target Defense (MTD) mechanism to be observed during the experimental campaign.
 
-**Reproducibility considerations.** The three VMs must be started in the specified order to ensure that the data source is available before the digital-twin platform initialises. The approximately 10-minute initialisation period of `DT_Platform` must be respected before starting the KaliLinux VM. To ensure consistency across repeated experiments, retain the supplied VM configurations such as RAM, CPU and follow the reproducibility document in this repository for any modifications made to the experimental environment.
+**Reproducibility considerations.** The three VMs must be started in the specified order to ensure that the data source is available before the digital-twin platform initialises. The approximately 15-minute initialisation period of `DT_Platform` must be respected before starting the KaliLinux VM. To ensure consistency across repeated experiments, retain the supplied VM configurations such as RAM, CPU and follow the reproducibility document in this repository for any modifications made to the experimental environment.
 
 
 <!-- ## HOW TO CITE
