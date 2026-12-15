@@ -16,7 +16,7 @@ The ReactiTwin measurement campaign is conducted using three preconfigured virtu
 
 Once the experimental environment has been deployed, the measurement campaign runs autonomously for a **two-hour period**, without requiring further user intervention. Experimental observations are collected throughout this period.
 
-1. **Download the virtual machines.** Download the three VirtualBox VM packages (`DT_Platform`, `ICS_DataStream`, and `KaliLinux`) from the following download link :  .
+1. **Download the virtual machines.** Download the three VirtualBox VM packages (`DT_Platform`, `ICS_DataStream`, and `KaliLinux`) from the following download link : **https://transfer.it/t/abPqbSw0BAoB**
 
 2. **Extract and register the virtual machines.** Extract the downloaded archives. Using **Oracle VirtualBox 7.0 or later**, select **Open** and browse to the extracted directory of each VM. Select the corresponding `.vbox` configuration file to register the virtual machine. Repeat this operation for all three VMs.
 
